@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LiftLog - Track your workouts and progress">
+
+    <title>LiftLog</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+
+    <header class="topbar">
+        <div class="topbar-inner">
+
+            <a class="brand" href="#log" aria-label="LiftLog home">
+                <span class="brand-mark" aria-hidden="true"></span>
+                LiftLog
+            </a>
+
+            <nav class="tabs" aria-label="Main">
+
+                <a class="tab" href="#log" data-view="log">
+                    <span class="tab-icon" aria-hidden="true">＋</span>
+                    <span>Log</span>
+                </a>
+
+                <a class="tab" href="#history" data-view="history">
+                    <span class="tab-icon" aria-hidden="true">☰</span>
+                    <span>History</span>
+                </a>
+
+                <a class="tab" href="#progress" data-view="progress">
+                    <span class="tab-icon" aria-hidden="true">↗</span>
+                    <span>Progress</span>
+                </a>
+
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Log page -->
+
+        <section id="view-log" class="view" aria-labelledby="summary-title">
+
+            <!-- Weekly summary -->
+
+            <section class="summary">
+
+                <div class="section-head">
+                    <h1 id="summary-title">This week</h1>
+                    <span id="week-range" class="muted"></span>
+                </div>
+
+                <div class="stat-grid">
+
+                    <div class="stat">
+                        <span class="stat-value" id="stat-days">–</span>
+                        <span class="stat-label">workout days</span>
+                    </div>
+
+                    <div class="stat">
+                        <span class="stat-value" id="stat-sets">–</span>
+                        <span class="stat-label">sets</span>
+                    </div>
+
+                    <div class="stat">
+                        <span class="stat-value" id="stat-volume">–</span>
+                        <span class="stat-label">kg lifted</span>
+                    </div>
+
+                    <div class="stat stat-accent">
+                        <span class="stat-value" id="stat-streak">–</span>
+                        <span class="stat-label">week streak</span>
+                    </div>
+
+                </div>
+
+                <p id="volume-change" class="volume-change muted"></p>
+
+            </section>
+
+            <!-- Workout form -->
+
+            <section class="card">
+
+                <div class="section-head">
+
+                    <h2 id="form-title">Log a workout</h2>
+
+                    <button type="button"
+                            id="cancel-edit"
+                            class="btn btn-link"
+                            hidden>
+                        Cancel editing
+                    </button>
+
+                </div>
+
+                <form id="workout-form" novalidate>
+
+                    <div class="field-row">
+
+                        <label class="field">
+
+                            <span class="label">Date</span>
+
+                            <input type="date"
+                                   id="date"
+                                   name="date"
+                                   required>
+
+                        </label>
+
+                        <label class="field field-grow">
+
+                            <span class="label">Exercise</span>
+
+                            <span class="input-with-pic">
+
+                                <img id="exercise-picture"
+                                     class="exercise-pic"
+                                     src="img/exercises/generic.svg"
+                                     alt=""
+                                     width="34"
+                                     height="34">
+
+                                <input type="text"
+                                       id="exercise"
+                                       name="exercise"
+                                       list="exercise-list"
+                                       maxlength="60"
+                                       autocomplete="off"
+                                       placeholder="e.g. Bench Press"
+                                       required>
+
+                            </span>
+
+                            <datalist id="exercise-list"></datalist>
+
+                        </label>
+
+                    </div>
+
+                    <!-- Previous workout -->
+
+                    <div id="last-session"
+                         class="last-session"
+                         aria-live="polite"
+                         hidden>
+                    </div>
+
+                    <!-- Sets -->
+
+                    <fieldset class="sets">
+
+                        <legend class="label">Sets</legend>
+
+                        <div class="set-head" aria-hidden="true">
+
+                            <span>#</span>
+                            <span>Reps</span>
+                            <span>Weight (kg)</span>
+                            <span></span>
+
+                        </div>
+
+                        <template id="set-template">
+
+                            <div class="set-row">
+
+                                <span class="set-number"></span>
+
+                                <input class="reps"
+                                       type="number"
+                                       min="1"
+                                       max="100"
+                                       step="1"
+                                       inputmode="numeric"
+                                       aria-label="Reps">
+
+                                <input class="weight"
+                                       type="number"
+                                       min="0"
+                                       max="1000"
+                                       step="0.5"
+                                       inputmode="decimal"
+                                       aria-label="Weight in kg">
+
+                                <button type="button"
+                                        class="btn btn-icon"
+                                        aria-label="Remove set">
+                                    ×
+                                </button>
+
+                            </div>
+
+                        </template>
+
+                        <div id="sets-list"></div>
+
+                        <button type="button"
+                                id="add-set"
+                                class="btn btn-secondary">
+                            ＋ Add set
+                        </button>
+
+                    </fieldset>
+
+                    <!-- Notes -->
+
+                    <label class="field">
+
+                        <span class="label">
+                            Note
+                            <span class="muted">(optional)</span>
+                        </span>
+
+                        <textarea id="note"
+                                  name="note"
+                                  rows="2"
+                                  maxlength="200"
+                                  placeholder="How did it feel?"></textarea>
+
+                    </label>
+
+                    <p id="form-message"
+                       class="form-message"
+                       role="alert"
+                       hidden>
+                    </p>
+
+                    <button type="submit"
+                            id="save-button"
+                            class="btn btn-primary btn-block">
+                        Save workout
+                    </button>
+
+                </form>
+
+            </section>
+
+        </section>
+
+        <!-- History page -->
+
+        <section id="view-history"
+                 class="view"
+                 aria-labelledby="history-title"
+                 hidden>
+
+            <div class="section-head">
+
+                <h1 id="history-title">History</h1>
+
+                <span id="history-count" class="muted"></span>
+
+            </div>
+
+            <div id="history-list" class="history-list"></div>
+
+            <p id="history-empty" class="empty" hidden>
+                No workouts yet. Log your first one on the Log tab.
+            </p>
+
+        </section>
+
+        <!-- Progress page -->
+
+        <section id="view-progress"
+                 class="view"
+                 aria-labelledby="progress-title"
+                 hidden>
+
+            <div class="section-head">
+
+                <h1 id="progress-title">Progress</h1>
+
+            </div>
+
+            <section class="card">
+
+                <div class="progress-head">
+
+                    <img id="progress-picture"
+                         class="exercise-pic"
+                         src="img/exercises/generic.svg"
+                         alt=""
+                         width="64"
+                         height="64"
+                         hidden>
+
+                    <label class="field">
+
+                        <span class="label">Exercise</span>
+
+                        <select id="progress-exercise"></select>
+
+                    </label>
+
+                </div>
+
+                <div id="progress-stats"
+                     class="stat-grid stat-grid-3">
+                </div>
+
+                <div id="progress-chart"
+                     class="chart"
+                     role="img"
+                     aria-label="Top weight per session">
+                </div>
+
+                <p id="progress-empty" class="empty" hidden>
+                    Log an exercise to see your progress here.
+                </p>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <!-- Notifications -->
+
+    <div id="toast"
+         class="toast"
+         role="status"
+         aria-live="polite">
+    </div>
+
+</body>
+
+</html>
