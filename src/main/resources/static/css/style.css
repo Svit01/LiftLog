@@ -195,6 +195,44 @@ h2 {
     color: var(--accent-ink);
 }
 
+/* Keep the number and icon on one line when space allows. */
+
+.summary .stat {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px 8px;
+}
+
+.summary .stat-value {
+    order: 1;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+}
+
+.stat-icon {
+    order: 2;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    border-radius: 10px;
+    color: var(--accent-ink);
+    background: #fbf6df;
+}
+
+.stat-accent .stat-icon {
+    background: var(--ink);
+    color: var(--accent);
+}
+
+.summary .stat-label {
+    order: 3;
+    width: 100%;
+}
+
 .volume-change {
     margin: 10px 2px 0;
     font-size: 0.9rem;
@@ -256,11 +294,6 @@ textarea:focus {
 
 input[aria-invalid="true"] {
     border-color: var(--danger);
-}
-
-.input-with-pic {
-    display: block;
-    position: relative;
 }
 
 /* Workout sets */
@@ -495,12 +528,6 @@ input[aria-invalid="true"] {
 
 /* Progress page */
 
-.progress-head {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-}
-
 .progress-head .field {
     flex: 1;
     min-width: 0;
@@ -513,6 +540,72 @@ input[aria-invalid="true"] {
 .stat-grid-3 .stat {
     box-shadow: none;
     background: var(--bg);
+}
+
+/* Progress measurement switch */
+
+.progress-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 420px;
+    margin-top: 18px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--bg);
+}
+
+.metric-btn {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    min-height: 44px;
+    padding: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+
+.metric-btn:hover {
+    color: var(--ink);
+    background: var(--card);
+}
+
+.metric-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+}
+
+.metric-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.metric-description {
+    font-size: 0.9rem;
+    margin: 10px 0 0;
+}
+
+#progress-stats .stat-value {
+    font-size: clamp(1.18rem, 3vw, 1.85rem);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+    .summary .stat,
+    #progress-stats .stat {
+        padding: 10px;
+    }
+
+    .stat-icon {
+        width: 28px;
+        height: 28px;
+        padding: 4px;
+    }
 }
 
 /* Progress chart */
@@ -715,4 +808,201 @@ input[aria-invalid="true"] {
     border-radius: 10px;
     background: white;
     padding: 4px;
+}
+
+/* Workout calendar */
+
+.calendar {
+    display: grid;
+    gap: 18px;
+}
+
+.calendar-summary {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+.calendar-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.calendar-nav h2 {
+    font-size: 1.05rem;
+    text-align: center;
+}
+
+.calendar-nav button,
+.calendar-day {
+    background: var(--bg);
+    color: var(--ink);
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    border-radius: 9px;
+    cursor: pointer;
+    min-height: 40px;
+    padding: 0;
+}
+
+.calendar-nav button {
+    width: 40px;
+    font-size: 1.55rem;
+}
+
+#calendar-total {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.94rem;
+}
+
+.calendar-key {
+    grid-row: 3;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--ink-soft);
+    font-size: 0.83rem;
+}
+
+.calendar-key::before {
+    content: "";
+    background: var(--accent);
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+.calendar-week,
+#calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    text-align: center;
+}
+
+.calendar-week {
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.calendar-day {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-day.trained {
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 800;
+}
+
+.calendar-day[aria-current="date"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.calendar-day:disabled {
+    opacity: 0.42;
+    cursor: default;
+}
+
+.calendar-day[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--ink);
+    color: var(--ink);
+}
+
+.calendar button:focus-visible,
+.calendar button:enabled:hover {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+
+.history-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#calendar-all {
+    font-size: 0.9rem;
+    min-height: 36px;
+}
+
+#calendar-all:disabled {
+    display: none;
+}
+
+@media (min-width: 720px) {
+    .calendar {
+        grid-template-columns: minmax(235px, 1fr) 2fr;
+        gap: 32px;
+    }
+
+    .calendar-summary {
+        grid-template-columns: 1fr;
+        align-content: center;
+        gap: 16px;
+    }
+
+    .calendar-body {
+        border-left: 1px solid var(--line);
+        padding-left: 26px;
+    }
+}
+
+/* Duplicate and remove set buttons */
+.set-head,
+.set-row {
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 44px 44px;
+    gap: 6px;
+}
+
+.duplicate-set {
+    background: #fbf6df;
+    color: var(--accent-ink);
+    border-color: #efe0a0;
+}
+
+.duplicate-set:enabled:hover {
+    background: var(--accent);
+    color: var(--ink);
+}
+
+.duplicate-set:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (min-width: 720px) {
+    .set-head,
+    .set-row {
+        grid-template-columns: 36px 160px 160px 44px 44px;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .set-head,
+    .set-row {
+        grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 40px 40px;
+        gap: 4px;
+    }
+
+    .set-row input {
+        padding-inline: 3px;
+    }
+
+    .set-row .btn-icon {
+        width: 40px;
+    }
 }

@@ -1,30 +1,21 @@
 # LiftLog
 
-## 1. Project Overview
+LiftLog is a web application for recording gym workouts and tracking progress over time. Users can compare the maximum weight lifted and total training volume to monitor changes in their performance.
 
-LiftLog is a web application developed for recording gym workouts
-and monitoring training progress. The application allows users to
-record exercises, sets, repetitions and weights, as well as review
-previous training sessions.
-
-The aim of the project is to provide a simple and accessible solution
-for tracking individual training performance over time.
-
-The project was developed as part of the Java and Web Development
-course at IU International University of Applied Sciences.
-
-## 2. Functionalities
+## 1. Features
 
 - Creating, editing and deleting workout entries
 - Recording exercises, sets, repetitions and weights
 - Adding optional workout notes
-- Accessing previous workout sessions
-- Tracking exercise progress through charts
+- Duplicating individual sets
+- Reusing sets from previous workouts
+- Reviewing workouts through an interactive calendar
+- Tracking maximum weight and training volume through charts
 - Displaying weekly training statistics
 - Displaying exercise illustrations
 - Supporting desktop and mobile devices
 
-## 3. Technologies
+## 2. Technologies
 
 | Technology | Purpose |
 |---|---|
@@ -38,12 +29,13 @@ course at IU International University of Applied Sciences.
 | JavaScript | Frontend functionality |
 | JUnit 5 | Automated testing |
 
-## 4. Installation and Execution
+## 3. Installation and Execution
 
 ### Requirements
 
 - Java Development Kit (JDK) 21 or compatible newer version
 - Apache Maven
+- Git
 - Web browser
 
 ### Installation
@@ -66,35 +58,38 @@ Start the application.
 mvn spring-boot:run
 ```
 
-Access the application through the following address.
+Open the application in a web browser.
 
-http://localhost:8080
+[http://localhost:8080](http://localhost:8080)
 
-## 5. Application Structure
-
-The application consists of three main sections.
+## 4. Application Structure
 
 ### Log
 
 Users can record workouts by entering the date, exercise name,
 repetitions and weight. Multiple sets can be added to each entry.
-Previously recorded sets can also be reused.
+
+Users can also duplicate individual sets or reuse sets from
+a previous training session.
 
 ### History
 
 Recorded workouts are displayed in reverse chronological order.
-Users can review, edit and delete individual entries.
+An interactive calendar allows users to select a specific date
+and review the exercises recorded on that day.
+
+Individual workout entries can be edited or deleted.
 
 ### Progress
 
-Users can select an exercise and review its development over time.
-The application displays the initial, latest and highest recorded
-weight, together with a progress chart.
+Users can select an exercise and switch between maximum weight
+and training volume. The application displays the first, latest
+and highest recorded result, together with a progress chart.
 
-## 6. Database
+## 5. Database
 
-The application uses an embedded H2 database. Workout data is stored
-locally and remains available after restarting the application.
+The application uses an embedded H2 database. Workout data is
+stored locally and remains available after restarting the application.
 
 The database is created automatically during the initial startup.
 
@@ -104,13 +99,13 @@ Database location:
 data/liftlog.mv.db
 ```
 
-## 7. Project Architecture
+## 6. Project Architecture
 
 The backend follows a layered architecture.
 
 | Package | Responsibility |
 |---|---|
-| model | Data entities |
+| model | Data entities and workout sets |
 | repository | Database operations |
 | dto | Data transfer objects |
 | service | Business logic and calculations |
@@ -118,6 +113,45 @@ The backend follows a layered architecture.
 
 The frontend communicates with the backend through HTTP requests
 using the Fetch API and JSON.
+
+### Frontend Structure
+
+| File | Responsibility |
+|---|---|
+| app.js | Application navigation and coordination |
+| api.js | Communication with the backend |
+| workout.js | Workout form and input validation |
+| history.js | Workout history and calendar |
+| progress.js | Progress statistics and metric selection |
+| chart.js | Chart generation |
+| exercises.js | Exercise illustrations |
+| ui.js | Shared user interface functions |
+
+## 7. Training Calculations
+
+### Maximum Weight
+
+The highest weight recorded for a selected exercise on a particular
+training day.
+
+### Training Volume
+
+Training volume is calculated by multiplying the number of repetitions
+by the weight for each set and adding the results together.
+
+| Exercise | Sets | Repetitions | Weight | Total Volume |
+|---|---:|---:|---:|---:|
+| Bench Press | 3 | 8 | 60 kg | 1,440 kg |
+| Bench Press | 3 | 10 | 60 kg | 1,800 kg |
+
+### Weekly Statistics
+
+The weekly summary covers Monday to Sunday and includes:
+
+- Number of workout days
+- Total number of sets
+- Total weight lifted
+- Consecutive weeks of training
 
 ## 8. Testing
 
@@ -130,7 +164,7 @@ statistics and API functionality.
 | WorkoutServiceTest | 13 |
 | WorkoutApiIntegrationTest | 12 |
 | DemoDataLoaderTest | 1 |
-| Total | 26 |
+| **Total** | **26** |
 
 Execute the automated tests using the following command.
 
@@ -138,7 +172,7 @@ Execute the automated tests using the following command.
 mvn clean test
 ```
 
-Testing is performed using a separate in-memory database.
+Integration tests use a separate in-memory database.
 
 ## 9. Demo Data
 
@@ -148,16 +182,3 @@ The data is generated only when the database is empty.
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=demo
 ```
-
-## 10. Image Credits
-
-Exercise illustrations were obtained from Wikimedia Commons.
-
-| Author | Licence |
-|---|---|
-| Everkinetic | CC BY-SA 3.0 |
-| Pk0001 | CC BY-SA 4.0 |
-| Font Awesome | CC BY 4.0 |
-
-Individual sources and licence information are documented in
-[Image Credits](src/main/resources/static/img/exercises/credits.html).

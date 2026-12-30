@@ -14,7 +14,7 @@
 
 <body>
 
-    <!-- Navigation -->
+   
 
     <header class="topbar">
         <div class="topbar-inner">
@@ -64,21 +64,52 @@
                 <div class="stat-grid">
 
                     <div class="stat">
+                        <svg class="stat-icon" width="24" height="24"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="16" rx="3"/>
+                            <path d="M7 3v4M17 3v4M3 10h18"/>
+                            <path d="M8 15l3 3 5-5"/>
+                        </svg>
                         <span class="stat-value" id="stat-days">–</span>
                         <span class="stat-label">workout days</span>
                     </div>
 
                     <div class="stat">
+                        <svg class="stat-icon" width="24" height="24"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+                            <path d="M2 12l10 5 10-5"/>
+                            <path d="M2 16l10 5 10-5"/>
+                        </svg>
                         <span class="stat-value" id="stat-sets">–</span>
                         <span class="stat-label">sets</span>
                     </div>
 
                     <div class="stat">
+                        <svg class="stat-icon" width="24" height="24"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="7" width="4" height="10" rx="1"/>
+                            <rect x="17" y="7" width="4" height="10" rx="1"/>
+                            <path d="M7 12h10M1 10v4M23 10v4"/>
+                        </svg>
                         <span class="stat-value" id="stat-volume">–</span>
                         <span class="stat-label">kg lifted</span>
                     </div>
 
                     <div class="stat stat-accent">
+                        <svg class="stat-icon" width="24" height="24"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2c1 5-4 7-4 11 -2-1-2-3-2-4 -2 2-3 5-2 8 1 3 4 5 8 5 5 0 8-3 8-8 0-5-4-9-8-12z"/>
+                            <path d="M12 13c0 3-3 3-3 6 0 1.7 1.3 3 3 3 s3-1.3 3-3 c0-2-1-4-3-6z"/>
+                        </svg>
                         <span class="stat-value" id="stat-streak">–</span>
                         <span class="stat-label">week streak</span>
                     </div>
@@ -266,6 +297,37 @@
 
             </div>
 
+            <!-- Workout calendar -->
+
+            <section class="card calendar" aria-label="Workout calendar">
+                <div class="calendar-summary">
+                    <div class="calendar-nav">
+                        <button id="calendar-prev" type="button" aria-label="Previous month">‹</button>
+                        <h2 id="calendar-month" aria-live="polite"></h2>
+                        <button id="calendar-next" type="button" aria-label="Next month">›</button>
+                    </div>
+                    <p id="calendar-total"></p>
+                    <div class="calendar-key">Workout logged</div>
+                    <button id="calendar-today" type="button"
+                            class="btn btn-secondary btn-small">This month</button>
+                </div>
+
+                <div class="calendar-body">
+                    <div class="calendar-week" aria-hidden="true">
+                        <span>Mon</span><span>Tue</span><span>Wed</span>
+                        <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+                    <div id="calendar-days" role="group" aria-label="Filter by date"></div>
+                </div>
+            </section>
+
+            <div class="history-filter">
+                <strong id="calendar-filter" aria-live="polite">All workouts</strong>
+                <button id="calendar-all" type="button" class="btn btn-link" disabled>
+                    Show all workouts
+                </button>
+            </div>
+
             <div id="history-list" class="history-list"></div>
 
             <p id="history-empty" class="empty" hidden>
@@ -309,14 +371,37 @@
 
                 </div>
 
+                <!-- Switch between maximum weight and training volume -->
+
+                <div id="progress-controls" class="progress-controls"
+                     role="group" aria-label="Progress measurement" hidden>
+
+                    <button type="button" id="metric-weight"
+                            class="metric-btn active" data-metric="weight"
+                            aria-pressed="true">
+                        Maximum Weight
+                    </button>
+
+                    <button type="button" id="metric-volume"
+                            class="metric-btn" data-metric="volume"
+                            aria-pressed="false">
+                        Training Volume
+                    </button>
+
+                </div>
+
+                <p id="metric-description" class="metric-description muted" hidden></p>
+
+                <!-- Progress statistics -->
+
                 <div id="progress-stats"
-                     class="stat-grid stat-grid-3">
+                     class="stat-grid stat-grid-3" aria-live="polite">
                 </div>
 
                 <div id="progress-chart"
                      class="chart"
                      role="img"
-                     aria-label="Top weight per session">
+                     aria-label="Maximum weight per training day">
                 </div>
 
                 <p id="progress-empty" class="empty" hidden>

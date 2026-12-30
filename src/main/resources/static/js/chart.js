@@ -1,6 +1,7 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function svgElement(name, attributes = {}) {
+
     const element = document.createElementNS(SVG_NS, name);
 
     for (const [key, value] of Object.entries(attributes)) {
@@ -11,159 +12,230 @@ function svgElement(name, attributes = {}) {
 }
 
 function shortDate(date) {
+
     return new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short'
     });
 }
 
+function formatKg(value) {
+
+    return value.toLocaleString('en-GB', {
+        maximumFractionDigits: 1
+    });
+}
+
+// Redraw the chart when the screen width changes.
+
+let observer;
+
 export function renderLineChart(container, points) {
+
+    if (observer) {
+        observer.disconnect();
+    }
 
     container.replaceChildren();
 
-    if (!points || points.length === 0) {
+    if (!points || !points.length) {
         return;
     }
 
-    const width = Math.max(container.clientWidth, 300);
+    let width = container.clientWidth;
+
+    drawChart(container, points);
+
+    if (typeof ResizeObserver !== 'undefined') {
+
+        observer = new ResizeObserver(() => {
+
+            if (container.clientWidth !== width && container.firstChild) {
+
+                width = container.clientWidth;
+
+                drawChart(container, points);
+            }
+        });
+
+        observer.observe(container);
+    }
+}
+
+function drawChart(container, points) {
+
+    const width = Math.max(container.clientWidth, 270);
+
     const height = 280;
 
-    const padding = {
-        top: 30,
-        right: 35,
-        bottom: 40,
-        left: 55
-    };
+    // Calculate the chart range for weight or training volume.
 
-    const chartWidth = width - padding.left - padding.right;
-    const chartHeight = height - padding.top - padding.bottom;
+    const values = points.map(
+        point => point.value ?? point.topWeightKg
+    );
 
-    const weights = points.map(point => point.topWeightKg);
+    const low = Math.min(...values);
 
-    const minWeight = Math.max(0, Math.min(...weights) - 5);
-    const maxWeight = Math.max(...weights) + 5;
+    const high = Math.max(...values);
+
+    const margin = Math.max(
+        1,
+        (high - low) * 0.12,
+        high * 0.03
+    );
+
+    const minimum = Math.max(0, Math.floor(low - margin));
+
+    const maximum = Math.ceil(high + margin);
+
+    // Allow additional space for larger training volume values.
+
+    const digits = formatKg(maximum).length + 2;
+
+    const left = Math.max(46, digits * 7 + 12);
+
+    const right = Math.max(30, digits * 4 + 6);
+
+    const top = 28;
+
+    const bottom = height - 38;
+
+    const chartWidth = width - left - right;
 
     const svg = svgElement('svg', {
-        viewBox: `0 0 ${width} ${height}`,
+
+        viewBox: '0 0 ' + width + ' ' + height,
         width: '100%',
         height: height
     });
 
+    // Calculate horizontal position.
+
     function getX(index) {
 
         if (points.length === 1) {
-            return padding.left + chartWidth / 2;
+            return left + chartWidth / 2;
         }
 
-        return padding.left +
-            (index / (points.length - 1)) * chartWidth;
+        return left + index * chartWidth / (points.length - 1);
     }
 
-    function getY(weight) {
-        return padding.top +
-            ((maxWeight - weight) / (maxWeight - minWeight))
-            * chartHeight;
+    // Calculate vertical position.
+
+    function getY(value) {
+
+        return bottom -
+            (value - minimum) /
+            (maximum - minimum) *
+            (bottom - top);
     }
 
-    // Horizontal grid lines
+    // Horizontal grid lines and kilogram labels.
 
     for (let i = 0; i <= 5; i++) {
 
-        const weight = minWeight +
-            ((maxWeight - minWeight) / 5) * i;
+        const value = minimum + (maximum - minimum) * i / 5;
 
-        const y = getY(weight);
+        const y = getY(value);
 
         const line = svgElement('line', {
-            x1: padding.left,
-            x2: width - padding.right,
+
+            x1: left,
+            x2: width - right,
             y1: y,
             y2: y,
             class: 'grid-line'
         });
 
         const label = svgElement('text', {
-            x: padding.left - 10,
+
+            x: left - 9,
             y: y + 4,
             'text-anchor': 'end',
             class: 'axis-label'
         });
 
-        label.textContent = Math.round(weight * 10) / 10;
+        label.textContent = formatKg(value);
 
         svg.append(line, label);
     }
 
-    // Chart coordinates
+    // Chart coordinates.
 
-    const coordinates = points.map((point, index) => {
-        return {
-            x: getX(index),
-            y: getY(point.topWeightKg)
-        };
-    });
-
-    const linePoints = coordinates
-        .map(point => `${point.x},${point.y}`)
+    const coordinates = values
+        .map((value, i) => getX(i) + ',' + getY(value))
         .join(' ');
 
-    // Highlighted area
+    // Highlighted area and progress line.
 
     if (points.length > 1) {
 
-        const bottom = height - padding.bottom;
-        const first = coordinates[0];
-        const last = coordinates[coordinates.length - 1];
-
         const area = svgElement('polygon', {
-            points: `${first.x},${bottom} ${linePoints} ${last.x},${bottom}`,
+
+            points: left + ',' + bottom +
+                ' ' + coordinates +
+                ' ' + (width - right) + ',' + bottom,
+
             class: 'area'
         });
 
         svg.append(area);
+
+        const progressLine = svgElement('polyline', {
+
+            points: coordinates,
+            class: 'line'
+        });
+
+        svg.append(progressLine);
     }
 
-    // Progress line
+    // Keep chart labels readable on smaller screens.
 
-    const progressLine = svgElement('polyline', {
-        points: linePoints,
-        class: 'line'
-    });
+    const labelCount = Math.min(
+        points.length,
+        1 + Math.floor(chartWidth / Math.max(75, digits * 9))
+    );
 
-    svg.append(progressLine);
+    const labels = new Set([0, points.length - 1]);
 
-    // Data points and labels
+    for (let i = 1; i < labelCount - 1; i++) {
 
-    const maxLabels = Math.max(2, Math.floor(chartWidth / 80));
-    const labelInterval = Math.ceil(points.length / maxLabels);
+        labels.add(
+            Math.round(i * (points.length - 1) / (labelCount - 1))
+        );
+    }
+
+    // Display individual training sessions.
 
     points.forEach((point, index) => {
 
         const x = getX(index);
-        const y = getY(point.topWeightKg);
+
+        const y = getY(values[index]);
 
         const circle = svgElement('circle', {
+
             cx: x,
             cy: y,
-            r: 5,
+            r: points.length > 30 ? 3 : 5,
             class: 'point'
         });
 
         const tooltip = svgElement('title');
 
         tooltip.textContent =
-            `${shortDate(point.date)}: ${point.topWeightKg} kg`;
+            shortDate(point.date) + ': ' +
+            formatKg(values[index]) + ' kg';
 
         circle.append(tooltip);
+
         svg.append(circle);
 
-        const showLabel =
-            index % labelInterval === 0 ||
-            index === points.length - 1;
-
-        if (showLabel) {
+        if (labels.has(index)) {
 
             const dateLabel = svgElement('text', {
+
                 x: x,
                 y: height - 12,
                 'text-anchor': 'middle',
@@ -173,17 +245,18 @@ export function renderLineChart(container, points) {
             dateLabel.textContent = shortDate(point.date);
 
             const valueLabel = svgElement('text', {
+
                 x: x,
                 y: y - 12,
                 'text-anchor': 'middle',
                 class: 'value-label'
             });
 
-            valueLabel.textContent = point.topWeightKg;
+            valueLabel.textContent = formatKg(values[index]);
 
             svg.append(dateLabel, valueLabel);
         }
     });
 
-    container.append(svg);
+    container.replaceChildren(svg);
 }
